@@ -13,3 +13,4 @@ Hands-on notes and labs from my path to Azure Cloud Security Engineer.
 | 01 | [ARM template deployment](01-arm-template-deployment.md) | ✅ Done (storage step blocked by lab policy) |
 | 02 | Microsoft Entra ID: users, groups, RBAC | 🔄 Planned |
 | 03 | Network security groups | 🔄 Planned |
+
