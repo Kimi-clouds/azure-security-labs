@@ -27,32 +27,27 @@ Create an Azure Resource Manager (ARM) template, deploy it to a resource group f
   3. 16 Dec, LAB722: new random unique name. Blocked again.
   
   So the lab's policy blocked the deployment whatever the name or security settings. The error didn't show me the exact rule, so this step stays unfinished.
-
 ## Screenshots
 
 **Resource group (LAB722)**
 
-<img src="01-resource-group.jpg" width="450" alt="Resource group LAB722">
+<img src="01-resource-group.png" width="450" alt="Resource group LAB722">
 
 **ParserError (two commands on one line)**
 
-<img src="02-parser-error.jpg" width="450" alt="ParserError in Cloud Shell">
+<img src="02-parser-error%20.png" width="450" alt="ParserError in Cloud Shell">
 
 **Blank template deployed: Succeeded**
 
-<img src="03-deployment-succeeded.jpg" width="450" alt="Deployment succeeded and deployment history">
+<img src="03-deployment-succeeded.png" width="450" alt="Deployment succeeded and deployment history">
 
 **Storage account template (15 Dec)**
 
 <img src="05-storage-template.jpg" width="450" alt="Storage account template in Cloud Shell">
 
-**Blocked again with security settings added (15 Dec)**
-
-<img src="06-hardened-attempt.jpg" width="450" alt="Storage deployment blocked after adding TLS and public access settings">
-
 **Blocked by Azure Policy in LAB722 (16 Dec)**
 
-<img src="04-policy-block.jpg" width="450" alt="Storage deployment blocked by policy in LAB722">
+<img src="04-policy-block%20.png" width="450" alt="Storage deployment blocked by policy in LAB722">
 
 ## Takeaway
 Azure Policy can block a deployment even when the template is valid. In a real job I'd read the policy definition named in the error to see which rule was violated.
