@@ -1,4 +1,4 @@
-# Lab 01: Deploying an ARM Template Three Ways (PowerShell, CLI and Portal)
+# Lab 01: Deploying ARM Templates (PowerShell, CLI, Portal and Bicep)
 
 **Dates:** 16-21 Dec 2026 | **Tools:** Azure Cloud Shell (PowerShell and Bash), Azure portal | **Source:** Microsoft Learn ARM template module
 
