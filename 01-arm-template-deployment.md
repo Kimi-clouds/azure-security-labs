@@ -12,7 +12,7 @@ Files: [01-template.json](01-template.json) and [01-parameters.json](01-paramete
 
 I used a workspace because Azure Policy in my lab blocked storage accounts and managed disks (see Problems).
 
-The lab resets between sessions and gives a new lab ID, so the screenshots show different lab numbers. I repeated the deployments on 20 and 21 Dec. The PowerShell screenshot is from the 21 Dec run, and the others are from 20 Dec.
+The lab resets between sessions and gives a new lab ID, so the screenshots show different lab numbers. I repeated the deployments on 20 and 21 Dec. The PowerShell, Bicep and deployments-list screenshots are from 21 Dec, and the CLI and portal screenshots are from 20 Dec.
 
 ## Method 1: Azure PowerShell
 1. Created `template.json` and `parameters.json` in Cloud Shell.
@@ -58,17 +58,46 @@ az deployment group create \
 
 <img src="04-portal-complete.jpg" width="450" alt="Portal deployment complete">
 
-## Checking all three
-In the resource group, **Settings → Deployments** lists all three as Succeeded.
+## Method 4: Azure Bicep
+The lab's Bicep task deploys a managed disk, which my lab's policy blocks. So I changed the file to deploy the same Log Analytics workspace, and kept the file name `azuredeploydisk.bicep`.
 
-<img src="05-deployments-list.jpg" width="450" alt="Deployments list with ps-deploy-01, cli-deploy-01 and the portal deployment">
+Bicep file: [01-azuredeploydisk.bicep](01-azuredeploydisk.bicep)
+
+1. Deployed it from Cloud Shell (Bash):
+
+```bash
+az deployment group create \
+  --resource-group LAB722 \
+  --template-file ~/azuredeploydisk.bicep
+```
+
+Without `--name`, Azure names the deployment after the file, so it appears as `azuredeploydisk`.
+
+2. Checked the result:
+
+```bash
+az deployment group show \
+  --resource-group LAB722 \
+  --name azuredeploydisk \
+  --query properties.provisioningState
+```
+
+It returned `"Succeeded"`, and `az resource list` showed the workspace as Succeeded.
+
+<img src="08-bicep-success.jpg" width="450" alt="Bicep deployment succeeded">
+
+## Checking all four
+In the resource group, **Settings → Deployments** lists all four as Succeeded.
+
+<img src="05-deployments-list.jpg" width="450" alt="Deployments list with azuredeploydisk, cli-deploy-01, ps-deploy-01 and the portal deployment">
 
 | Method | Deployment name | Result |
 |--------|-----------------|--------|
 | PowerShell | `ps-deploy-01` | ✅ Succeeded |
 | Azure CLI | `cli-deploy-01` | ✅ Succeeded |
 | Portal | `CustomDeployment-…` | ✅ Succeeded |
-
+| Bicep | `azuredeploydisk` | ✅ Succeeded |
+| Export template (portal) | n/a | ⚠️ Completed with errors, so I deployed a trimmed template |
 ## Problems and fixes
 **1. Blocked by Azure Policy (`RequestDisallowedByPolicy`).**
 I reused a parameters file from an earlier lab session, so the workspace name contained the old lab ID (`lab722-<old-id>-logs`). The deployment was blocked, and the portal blocked it the same way. When I changed the name to contain the current lab's ID, it succeeded. I think the lab policy only allows names with the current lab ID, but I haven't read the policy definition to confirm it.
