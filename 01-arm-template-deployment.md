@@ -1,53 +1,97 @@
-# Lab 01: Deploy an ARM Template with Azure PowerShell
+# Lab 01: Deploying an ARM Template Three Ways (PowerShell, CLI and Portal)
 
-**Dates:** 15-16 Dec 2026 | **Tool:** Azure Cloud Shell (PowerShell) | **Source:** Microsoft Learn ARM template exercise
+**Dates:** 16-21 Dec 2026 | **Tools:** Azure Cloud Shell (PowerShell and Bash), Azure portal | **Source:** Microsoft Learn ARM template module
 
 ## Goal
-Create an Azure Resource Manager (ARM) template, deploy it to a resource group from Cloud Shell, and check the deployment history.
+Deploy the same ARM template to a resource group with Azure PowerShell, the Azure CLI and the Azure portal, then check each deployment.
 
-## Steps
-1. Opened Azure Cloud Shell (PowerShell) and listed the available regions with `Get-AzLocation`.
-2. Set the resource group: `$rg = "LAB722"`
-3. Created `azuredeploy.json` with the blank template structure.
-4. Deployed it with `New-AzResourceGroupDeployment`, using a dated deployment name (`blanktemplate-12-16-2026`).
-5. Checked the result with `Get-AzResourceGroupDeployment`. It showed `Succeeded`.
-6. Wrote a template with a storage account (`Microsoft.Storage/storageAccounts`) and tried to deploy it.
+## The template
+One resource: a Log Analytics workspace (`Microsoft.OperationalInsights/workspaces`), with four parameters (`workspaceName`, `location`, `skuName`, `retentionInDays`) and a separate parameters file.
 
-## What I learned
-- An ARM template is a JSON file with fixed sections, and the `resources` section is where the actual resources go.
-- A blank template still deploys successfully, with no resources created.
-- Deployments are kept in the resource group's deployment history.
-- Deployment mode was `Incremental`.
+Files: [01-template.json](01-template.json) and [01-parameters.json](01-parameters.json)
+
+I used a workspace because Azure Policy in my lab blocked storage accounts and managed disks (see Problems).
+
+The lab resets between sessions and gives a new lab ID, so the screenshots show different lab numbers. I repeated the deployments on 20 and 21 Dec. The PowerShell screenshot is from the 21 Dec run, and the others are from 20 Dec.
+
+## Method 1: Azure PowerShell
+1. Created `template.json` and `parameters.json` in Cloud Shell.
+2. Deployed:
+
+```powershell
+New-AzResourceGroupDeployment `
+  -Name "ps-deploy-01" `
+  -ResourceGroupName "LAB722" `
+  -TemplateFile ~/template.json `
+  -TemplateParameterFile ~/parameters.json `
+  -Verbose
+```
+
+3. Result: `ProvisioningState: Succeeded`.
+
+<img src="01-powershell-success.jpg" width="450" alt="PowerShell deployment succeeded">
+
+## Method 2: Azure CLI
+1. Deployed from Cloud Shell (Bash):
+
+```bash
+az deployment group create \
+  --name cli-deploy-01 \
+  --resource-group LAB722 \
+  --template-file ~/law-template.json \
+  --parameters ~/law-parameters.json \
+  --verbose
+```
+
+2. Checked the result with `az deployment group show`. State: `Succeeded`.
+
+<img src="02-cli-success.jpg" width="450" alt="CLI deployment succeeded">
+
+## Method 3: Azure portal
+1. Searched for **Deploy a custom template**, then **Build your own template in the editor**, and pasted the same JSON.
+2. On **Basics** I chose resource group `LAB722`, region West US 3 and the parameter values.
+3. On **Review + create**, validation passed, and I selected **Create**.
+
+<img src="03-portal-review.jpg" width="450" alt="Portal review and create page">
+
+4. Result: "Your deployment is complete".
+
+<img src="04-portal-complete.jpg" width="450" alt="Portal deployment complete">
+
+## Checking all three
+In the resource group, **Settings → Deployments** lists all three as Succeeded.
+
+<img src="05-deployments-list.jpg" width="450" alt="Deployments list with ps-deploy-01, cli-deploy-01 and the portal deployment">
+
+| Method | Deployment name | Result |
+|--------|-----------------|--------|
+| PowerShell | `ps-deploy-01` | ✅ Succeeded |
+| Azure CLI | `cli-deploy-01` | ✅ Succeeded |
+| Portal | `CustomDeployment-…` | ✅ Succeeded |
 
 ## Problems and fixes
-- **ParserError:** I pasted two PowerShell commands on one line. Fix: run each command on its own line.
-- **Storage account blocked by Azure Policy (three tries):**
-  1. 15 Dec, different lab: unique storage name, `supportsHttpsTrafficOnly: true`. Blocked with `RequestDisallowedByPolicy`.
-  2. 15 Dec, same lab: added `minimumTlsVersion: TLS1_2` and `allowBlobPublicAccess: false`. Blocked again.
-  3. 16 Dec, LAB722: new random unique name. Blocked again.
-  
-  So the lab's policy blocked the deployment whatever the name or security settings. The error didn't show me the exact rule, so this step stays unfinished.
-## Screenshots
+**1. Blocked by Azure Policy (`RequestDisallowedByPolicy`).**
+I reused a parameters file from an earlier lab session, so the workspace name contained the old lab ID (`lab722-<old-id>-logs`). The deployment was blocked, and the portal blocked it the same way. When I changed the name to contain the current lab's ID, it succeeded. I think the lab policy only allows names with the current lab ID, but I haven't read the policy definition to confirm it.
 
-**Resource group (LAB722)**
+<img src="06-name-blocked.jpg" width="450" alt="Deployment blocked by policy, then fixed with the correct name">
 
-<img src="01-resource-group.png" width="450" alt="Resource group LAB722">
+**2. The exported template was too big.**
+Exporting the workspace gave `ExportTemplateCompletedWithErrors` and a template with 740 resources. Deploying it failed policy validation on child resources. I fixed it by deploying only the single workspace resource.
 
-**ParserError (two commands on one line)**
+<img src="07-export-errors.jpg" width="450" alt="Export template completed with errors">
 
-<img src="02-parser-error%20.png" width="450" alt="ParserError in Cloud Shell">
+**3. Earlier attempts (15-16 Dec).**
+A blank template deployed successfully with PowerShell. Adding a storage account was blocked by policy three times, with different names and security settings. Managed disks were blocked too.
 
-**Blank template deployed: Succeeded**
+**4. Typing mistakes.**
+Pasting two commands on one line caused a `ParserError`, and pasting a piece of JSON into the prompt caused another. Fix: write each file with its own command and run one command per line.
 
-<img src="03-deployment-succeeded.png" width="450" alt="Deployment succeeded and deployment history">
-
-**Storage account template (15 Dec)**
-
-<img src="05-storage-template.jpg" width="450" alt="Storage account template in Cloud Shell">
-
-**Blocked by Azure Policy in LAB722 (16 Dec)**
-
-<img src="04-policy-block%20.png" width="450" alt="Storage deployment blocked by policy in LAB722">
+## What I learned
+- The same template works with PowerShell, the CLI and the portal. Only the way I run it changes.
+- A parameters file keeps values like names out of the template.
+- Giving each deployment its own `-Name` makes the deployment history easy to read.
+- Azure Policy can block a deployment even when the template is valid, so reading the error matters.
+- Exporting a template can produce much more than needed. Trim it to what I need.
 
 ## Takeaway
-Azure Policy can block a deployment even when the template is valid. In a real job I'd read the policy definition named in the error to see which rule was violated.
+Next time I'll open the policy definition named in the error to see which rule blocked my deployment.
