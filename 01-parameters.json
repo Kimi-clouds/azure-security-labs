@@ -1,0 +1,10 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "workspaceName": { "value": "lab722-YOUR-LAB-ID-logs" },
+    "location": { "value": "westus3" },
+    "skuName": { "value": "PerGB2018" },
+    "retentionInDays": { "value": 30 }
+  }
+}
