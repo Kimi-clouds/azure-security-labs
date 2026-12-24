@@ -121,6 +121,7 @@ Pasting two commands on one line caused a `ParserError`, and pasting a piece of 
 - Giving each deployment its own `-Name` makes the deployment history easy to read.
 - Azure Policy can block a deployment even when the template is valid, so reading the error matters.
 - Exporting a template can produce much more than needed. Trim it to what I need.
+- Bicep is a shorter way to write the same template, and `az deployment group create` deploys it in the same way.
 
 ## Takeaway
 Next time I'll open the policy definition named in the error to see which rule blocked my deployment.
